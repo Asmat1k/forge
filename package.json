@@ -5,7 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "build": "node --check src/server.js",
+    "build": "node --check src/server.js && PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium --only-shell",
     "start": "node src/server.js",
     "test": "node --test"
   },

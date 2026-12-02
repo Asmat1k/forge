@@ -1,5 +1,3 @@
-import { chromium } from 'playwright';
-
 export async function testPage(req, res) {
   const url = typeof req.query.URL === 'string' ? URL.parse(req.query.URL) : null;
   if (!url || !['http:', 'https:'].includes(url.protocol)) {
@@ -9,6 +7,8 @@ export async function testPage(req, res) {
   let browser;
   let stage = 'launch Chromium';
   try {
+    process.env.PLAYWRIGHT_BROWSERS_PATH ??= '0';
+    const { chromium } = await import('playwright');
     browser = await chromium.launch({ timeout: 10000 });
     stage = 'open browser page';
     const page = await browser.newPage();
