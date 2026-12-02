@@ -1,8 +1,8 @@
 [build]
 toolchain = "node"
 install_command = "npm ci --no-audit --no-fund"
-command = "npm run build"
+command = "npm run build && sh scripts/prepare-wordpress.sh"
 
 [deploy]
 runtime = "node"
-entry = "src/index.js"
+entry = "src/server.js"

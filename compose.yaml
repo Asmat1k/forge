@@ -1,0 +1,36 @@
+services:
+  wordpress:
+    image: wordpress:apache
+    working_dir: /var/www/html/wordpress
+    ports:
+      - "127.0.0.1:8080:80"
+    environment: &wordpress-env
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD}
+    volumes:
+      - wordpress:/var/www/html/wordpress
+      - ./wordpress/.htaccess:/var/www/html/wordpress/.htaccess:ro
+    depends_on:
+      - db
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${WORDPRESS_DB_PASSWORD:?Set WORDPRESS_DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+  wp:
+    image: wordpress:cli
+    profiles: [setup]
+    user: "33:33"
+    working_dir: /var/www/html/wordpress
+    environment: *wordpress-env
+    volumes:
+      - wordpress:/var/www/html/wordpress
+volumes:
+  wordpress:
+  db:
