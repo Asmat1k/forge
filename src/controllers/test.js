@@ -17,7 +17,8 @@ export async function testPage(req, res) {
     if (process.platform === 'linux' && process.arch === 'x64') {
       const { default: bundledChromium } = await import('@sparticuz/chromium');
       options.executablePath = await bundledChromium.executablePath();
-      options.args = bundledChromium.args;
+      options.args = bundledChromium.args.filter((argument) =>
+        !['--disable-web-security', '--disable-site-isolation-trials'].includes(argument));
     }
     browser = await chromium.launch(options);
     stage = 'open browser page';
@@ -36,6 +37,9 @@ export async function testPage(req, res) {
   } catch (error) {
     const detail = stage === 'launch Chromium' ? error.message : error.name;
     process.stderr.write(`GET /test/ failed to ${stage}: ${detail}\n`);
+    const missingLibrary = /error while loading shared libraries: ([\w.-]+)/.exec(error.message)?.[1];
+    const reason = missingLibrary || /\b(ENOENT|EACCES|EPERM|ERR_MODULE_NOT_FOUND|SIGKILL|SIGTRAP|EISDIR|ENOSPC)\b/.exec(error.message)?.[1];
+    res.set('X-Browser-Failure', reason ? `${stage}: ${reason}` : stage);
     return res.status(502).type('text/plain').send('Unable to read a number from the page');
   } finally {
     await browser?.close();
