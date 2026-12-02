@@ -1,11 +1,12 @@
 import pug from 'pug';
 import lex from 'pug-lexer';
+import { AUTHOR } from '../constants.js';
 
 const markupTokens = new Set([
   'doctype', 'tag', 'id', 'class', 'text', 'indent', 'outdent', 'newline',
   'start-attributes', 'end-attributes', ':', 'slash', 'eos',
 ]);
-const field = /^random[23]$/;
+const field = /^(?:random[23]|login)$/;
 
 export async function renderTemplate(req, res) {
   const url = typeof req.query.addr === 'string' ? URL.parse(req.query.addr) : null;
@@ -39,12 +40,12 @@ export async function renderTemplate(req, res) {
           /^(?:"[^"\\\r\n]*"|'[^'\\\r\n]*')$/.test(token.val));
       }
       return ['code', 'interpolated-code'].includes(token.type) &&
-        token.buffer && token.mustEscape && field.test(token.val);
+        token.buffer && token.mustEscape && field.test(token.val.trim());
     });
     if (!supported) return res.sendStatus(422);
 
     res.set('Content-Security-Policy', 'sandbox');
-    return res.type('html').send(pug.render(template, { random2, random3 }));
+    return res.type('html').send(pug.render(template, { random2, random3, login: AUTHOR }));
   } catch {
     return res.sendStatus(422);
   }
