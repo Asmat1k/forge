@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { createRoutes } from './routes/index.js';
+import { proxyWordPress } from './controllers/wordpress.js';
 import { AUTHOR } from './constants.js';
 
 export default function createApp(express, bodyParser, createReadStream, crypto, http) {
@@ -22,25 +23,7 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
     const query = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
     res.redirect(308, `${req.path.replace(/^\/+/, '/')}/${query}`);
   });
-  app.use('/wordpress', (req, res) => {
-    const request = http.request(process.env.WORDPRESS_UPSTREAM || 'http://127.0.0.1:8080', {
-      method: req.method,
-      path: req.originalUrl,
-      headers: req.headers,
-      timeout: 10000,
-    }, (response) => {
-      res.writeHead(response.statusCode, response.headers);
-      response.on('error', () => res.destroy());
-      response.pipe(res);
-    });
-    request.on('timeout', () => request.destroy());
-    request.on('error', () => {
-      if (res.headersSent) return res.destroy();
-      res.sendStatus(502);
-    });
-    res.on('close', () => request.destroy());
-    req.pipe(request);
-  });
+  app.use('/wordpress', (req, res) => proxyWordPress(req, res, http));
   app.use('/api', routes);
   app.use('/', routes);
   app.use((req, res, next) => {

@@ -1,10 +1,18 @@
 # Forge
 
 Установите зависимости командой `npm ci` и запустите приложение через `npm start`.
-Для маршрута `/test/` установите Chromium командой `npx playwright install chromium`.
-На Linux без системных библиотек Chromium используйте `npx playwright install --with-deps chromium`.
+На Linux x64 маршрут `/test/` использует Chromium из npm-зависимостей.
+На других платформах установите Chromium командой `npx playwright install chromium`.
 
 ## WordPress
+
+При первом запросе к `/wordpress/` Forge запускает WordPress Playground с
+SQLite и создаёт пост ID 1. Это публичный экземпляр для чтения, база
+инициализируется заново при перезапуске процесса. Публичный адрес
+`forge-dobrov.onreza.app` настроен в приложении. Для другого домена задайте
+`WORDPRESS_PUBLIC_URL` с полным адресом, включая `/wordpress/`.
+
+### WordPress с постоянной базой MariaDB
 
 Укажите `WORDPRESS_DB_PASSWORD` в окружении или в локальном файле `.env`,
 затем запустите `docker compose up -d wordpress`. После запуска WordPress и
@@ -20,8 +28,8 @@ docker compose run --rm wp wp option update permalink_structure '/%postname%/'
 ```
 
 При развёртывании укажите внешний адрес Forge с суффиксом `/wordpress/` в
-`--url`. Express подключается к WordPress по адресу `http://127.0.0.1:8080`.
-При необходимости адрес меняется через `WORDPRESS_UPSTREAM`.
+`--url`. Для подключения контейнера запустите Forge командой
+`WORDPRESS_UPSTREAM=http://127.0.0.1:8080 npm start`.
 
 Главная страница доступна по `/wordpress/`, пост — по
 `/wordpress/wp-json/wp/v2/posts/1`.
