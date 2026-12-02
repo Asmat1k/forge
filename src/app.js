@@ -17,7 +17,7 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
 
   app.use(express.static(fileURLToPath(new URL('../public/', import.meta.url))));
   app.use((req, res, next) => {
-    if (req.path.endsWith('/') || req.path === '/login' || req.path === '/hour') return next();
+    if (req.path.endsWith('/') || req.path === '/login' || req.path === '/hour' || /^\/id\/[^/]+$/i.test(req.path)) return next();
     const queryIndex = req.originalUrl.indexOf('?');
     const query = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
     res.redirect(308, `${req.path.replace(/^\/+/, '/')}/${query}`);

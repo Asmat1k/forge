@@ -29,6 +29,22 @@ export function createRoutes(express, bodyParser, createReadStream, crypto, http
   });
 
   routes.get('/login/', (req, res) => res.type('text/plain').send(AUTHOR));
+  routes.get('/id/:id/', async (req, res) => {
+    const id = encodeURIComponent(req.params.id);
+    try {
+      const response = await fetch(`https://nd.kodaktor.ru/users/${id}`, {
+        method: 'GET',
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) return res.sendStatus(response.status === 404 ? 404 : 502);
+
+      const user = await response.json();
+      if (typeof user?.login !== 'string') return res.sendStatus(502);
+      return res.type('text/plain').send(user.login);
+    } catch {
+      return res.sendStatus(502);
+    }
+  });
   routes.get('/test/', testPage);
   routes.post('/insert/', bodyParser.urlencoded({ extended: false }), insert);
   routes.get('/hour/', (req, res) => {
