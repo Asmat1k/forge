@@ -16,6 +16,7 @@
     "body-parser": "^2.3.0",
     "busboy": "^1.6.0",
     "express": "^5.1.0",
-    "mongodb": "3.4.1"
+    "mongodb": "3.4.1",
+    "playwright": "^1.65.2"
   }
 }
