@@ -6,15 +6,25 @@ export async function testPage(req, res) {
     return res.status(400).type('text/plain').send('Expected an HTTP or HTTPS URL');
   }
 
+  if (['kodaktor.ru', 'web-scriptor.ru'].includes(url.hostname)) {
+    url.pathname = url.pathname.replace(/^(\/g\/[a-f0-9]+)(?:%27|')$/i, '$1');
+  }
+
   let browser;
   let stage = 'launch Chromium';
   try {
-    browser = await chromium.launch({ timeout: 10000 });
+    const options = { timeout: 10000 };
+    if (process.platform === 'linux' && process.arch === 'x64') {
+      const { default: bundledChromium } = await import('@sparticuz/chromium');
+      options.executablePath = await bundledChromium.executablePath();
+      options.args = bundledChromium.args;
+    }
+    browser = await chromium.launch(options);
     stage = 'open browser page';
     const page = await browser.newPage();
     page.setDefaultTimeout(10000);
     stage = 'navigate to target';
-    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    await page.goto(url.href, { waitUntil: 'load' });
     stage = 'click #bt';
     await page.locator('#bt').click();
     stage = 'read #inp';
