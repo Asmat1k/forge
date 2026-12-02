@@ -4,6 +4,7 @@ import { zipper } from '../controllers/zipper.js';
 import { decypher } from '../controllers/decypher.js';
 import { size2json } from '../controllers/size2json.js';
 import { requestResource } from '../controllers/req.js';
+import { insert } from '../controllers/insert.js';
 import { AUTHOR } from '../constants.js';
 
 const moscowHour = new Intl.DateTimeFormat('en-GB', {
@@ -27,6 +28,7 @@ export function createRoutes(express, bodyParser, createReadStream, crypto, http
   });
 
   routes.get('/login/', (req, res) => res.type('text/plain').send(AUTHOR));
+  routes.post('/insert/', bodyParser.urlencoded({ extended: false }), insert);
   routes.get('/hour/', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.type('text/plain').send(moscowHour.format(new Date()));
