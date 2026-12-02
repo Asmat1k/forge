@@ -1,0 +1,8 @@
+[build]
+toolchain = "node"
+install_command = "npm ci --no-audit --no-fund"
+command = "npm run build"
+
+[deploy]
+runtime = "node"
+entry = "src/server.js"

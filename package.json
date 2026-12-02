@@ -7,7 +7,8 @@
     "dev": "node --watch src/server.js",
     "build": "node --check src/server.js && node scripts/prune-php-wasm.js",
     "start": "node src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "postinstall": "node scripts/prune-php-wasm.js"
   },
   "engines": {
     "node": ">=20.19"
@@ -21,6 +22,7 @@
     "mongodb": "3.4.1",
     "playwright": "^1.65.2",
     "pug": "^3.0.4",
-    "pug-lexer": "^5.0.1"
+    "pug-lexer": "^5.0.1",
+    "tar-fs": "^3.1.4"
   }
 }
