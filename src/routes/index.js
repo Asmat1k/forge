@@ -5,6 +5,7 @@ import { decypher } from '../controllers/decypher.js';
 import { size2json } from '../controllers/size2json.js';
 import { requestResource } from '../controllers/req.js';
 import { insert } from '../controllers/insert.js';
+import { renderTemplate } from '../controllers/render.js';
 import { testPage } from '../controllers/test.js';
 import { AUTHOR } from '../constants.js';
 
@@ -46,6 +47,7 @@ export function createRoutes(express, bodyParser, createReadStream, crypto, http
     }
   });
   routes.get('/test/', testPage);
+  routes.post('/render/', bodyParser.json({ strict: false }), renderTemplate);
   routes.post('/insert/', bodyParser.urlencoded({ extended: false }), insert);
   routes.get('/hour/', (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

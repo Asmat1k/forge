@@ -17,6 +17,8 @@
     "busboy": "^1.6.0",
     "express": "^5.1.0",
     "mongodb": "3.4.1",
-    "playwright": "^1.65.2"
+    "playwright": "^1.65.2",
+    "pug": "^3.0.4",
+    "pug-lexer": "^5.0.1"
   }
 }
