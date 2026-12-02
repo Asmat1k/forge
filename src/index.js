@@ -5,4 +5,5 @@ import crypto from 'node:crypto';
 import http from 'node:http';
 import createApp from './app.js';
 
-export const app = createApp(express, bodyParser, createReadStream, crypto, http);
+const app = createApp(express, bodyParser, createReadStream, crypto, http);
+app.listen(process.env.PORT);

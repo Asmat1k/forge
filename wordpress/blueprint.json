@@ -1,9 +1,0 @@
-{
-  "preferredVersions": { "php": "8.3", "wp": "6.9" },
-  "steps": [
-    {
-      "step": "runPHP",
-      "code": "<?php require '/wordpress/wp-load.php'; wp_update_post(array('ID' => 1, 'post_title' => 'asmat1k')); update_option('permalink_structure', '/%postname%/');"
-    }
-  ]
-}
