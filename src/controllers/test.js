@@ -1,28 +1,30 @@
-import { createReadStream } from 'node:fs';
-import { mkdtemp } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pipeline } from 'node:stream/promises';
-import { createBrotliDecompress } from 'node:zlib';
-import tar from 'tar-fs';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-let linuxChromium;
+const runtime = fileURLToPath(new URL('../../node_modules/@sparticuz/chromium/bin/runtime/', import.meta.url));
 
-async function prepareLinuxChromium() {
+async function linuxChromiumOptions() {
+  const executablePath = join(runtime, 'chromium');
+  if (existsSync(executablePath)) {
+    return {
+      executablePath,
+      args: ['--disable-gpu'],
+      env: {
+        ...process.env,
+        FONTCONFIG_PATH: join(runtime, 'fonts'),
+        LD_LIBRARY_PATH: [join(runtime, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':'),
+      },
+    };
+  }
+
   const { default: bundledChromium } = await import('@sparticuz/chromium');
-  const libraries = await mkdtemp(join(tmpdir(), 'forge-chromium-libs-'));
-  const archive = new URL('../../node_modules/@sparticuz/chromium/bin/al2023.tar.br', import.meta.url);
-  await pipeline(createReadStream(archive), createBrotliDecompress(), tar.extract(libraries));
-
   return {
     executablePath: await bundledChromium.executablePath(),
-    args: bundledChromium.args.filter((argument) =>
-      !['--disable-web-security', '--disable-site-isolation-trials'].includes(argument)),
-    env: {
-      ...process.env,
-      LD_LIBRARY_PATH: [join(libraries, 'lib'), process.env.LD_LIBRARY_PATH].filter(Boolean).join(':'),
-    },
+    args: ['--disable-gpu'],
+    env: { ...process.env, FONTCONFIG_PATH: join(tmpdir(), 'fonts') },
   };
 }
 
@@ -41,11 +43,7 @@ export async function testPage(req, res) {
   try {
     const options = { timeout: 10000 };
     if (process.platform === 'linux' && process.arch === 'x64') {
-      linuxChromium ??= prepareLinuxChromium().catch((error) => {
-        linuxChromium = undefined;
-        throw error;
-      });
-      Object.assign(options, await linuxChromium);
+      Object.assign(options, await linuxChromiumOptions());
     }
     browser = await chromium.launch(options);
     stage = 'open browser page';

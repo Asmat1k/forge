@@ -5,7 +5,7 @@
   "main": "src/server.js",
   "scripts": {
     "dev": "node --watch src/server.js",
-    "build": "node --check src/server.js && node scripts/prune-php-wasm.js",
+    "build": "node --check src/server.js && node scripts/prune-php-wasm.js && node scripts/prepare-chromium.js",
     "start": "node src/server.js",
     "test": "node --test",
     "postinstall": "node scripts/prune-php-wasm.js"
