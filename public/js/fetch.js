@@ -5,6 +5,5 @@ document.getElementById('bt').addEventListener('click', async () => {
     if (!response.ok) return
     inp.value = await response.text();
   } catch (e) {
-    // ignore
   }
 });

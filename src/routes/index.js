@@ -3,7 +3,6 @@ import { promise } from '../controllers/promise.js';
 import { zipper } from '../controllers/zipper.js';
 import { decypher } from '../controllers/decypher.js';
 import { size2json } from '../controllers/size2json.js';
-import { requestResource } from '../controllers/req.js';
 import { insert } from '../controllers/insert.js';
 import { testPage } from '../controllers/test.js';
 import { AUTHOR } from '../constants.js';
@@ -14,10 +13,11 @@ const moscowHour = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-export function createRoutes(express, bodyParser, createReadStream, crypto, http, codePath) {
+export function createRoutes(express, bodyParser) {
   const routes = express.Router();
 
   routes.all('/result4/', async (req, res) => {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
     req.setEncoding('utf8');
     let body = '';
     for await (const chunk of req) body += chunk;
@@ -35,20 +35,6 @@ export function createRoutes(express, bodyParser, createReadStream, crypto, http
     res.setHeader('Cache-Control', 'no-store');
     res.type('text/plain').send(moscowHour.format(new Date()));
   });
-  routes.get('/code/', (req, res, next) => {
-    res.type('text/plain');
-    createReadStream(codePath)
-      .on('error', next)
-      .pipe(res);
-  });
-  routes.get('/sha1/:input/', (req, res) => {
-    res.type('text/plain')
-      .send(crypto.createHash('sha1')
-      .update(req.params.input)
-      .digest('hex'));
-  });
-  routes.get('/req/', (req, res) => requestResource(req, res, http));
-  routes.post('/req/', bodyParser.urlencoded({ extended: false }), bodyParser.json(), (req, res) => requestResource(req, res, http));
   routes.get('/sample/', (req, res) => res.type('text/plain').send(sample.toString()));
   routes.get('/promise/', (req, res) => res.type('text/plain').send(promise.toString()));
   routes.post('/zipper/', zipper);
