@@ -19,10 +19,12 @@
     "body-parser": "^2.3.0",
     "busboy": "^1.6.0",
     "express": "^5.1.0",
+    "linkedom": "^0.18.15",
     "mongodb": "3.4.1",
     "playwright": "^1.65.2",
     "pug": "^3.0.4",
     "pug-lexer": "^5.0.1",
+    "quickjs-emscripten": "^0.32.0",
     "tar-fs": "^3.1.4"
   }
 }

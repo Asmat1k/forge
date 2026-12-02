@@ -15,6 +15,7 @@ if (process.platform === 'linux' && process.arch === 'x64') {
     const readArchive = (name, target) =>
       pipeline(createReadStream(new URL(name, bin)), createBrotliDecompress(), target);
     await Promise.all([
+      readArchive('swiftshader.tar.br', tar.extract(fileURLToPath(runtime))),
       readArchive('al2023.tar.br', tar.extract(fileURLToPath(runtime))),
       readArchive('fonts.tar.br', tar.extract(fileURLToPath(new URL('fonts/', runtime)))),
       readArchive('chromium.br', createWriteStream(new URL('chromium.partial', runtime), { mode: 0o755 })),

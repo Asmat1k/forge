@@ -62,6 +62,15 @@ export async function testPage(req, res) {
   } catch (error) {
     const detail = stage === 'launch Chromium' ? error.message : error.name;
     process.stderr.write(`GET /test/ failed to ${stage}: ${detail}\n`);
+    if (['launch Chromium', 'open browser page', 'navigate to target'].includes(stage)) {
+      try {
+        const { clickInline } = await import('./click-inline.js');
+        const result = await clickInline(url);
+        if (result !== null) return res.type('text/plain').send(result);
+      } catch {
+        // Preserve the browser failure when the page requires a browser.
+      }
+    }
     const missingLibrary = /error while loading shared libraries: ([\w.-]+)/.exec(error.message)?.[1];
     const reason = missingLibrary || /net::(ERR_[A-Z_]+)/.exec(error.message)?.[1] || /\b(ENOENT|EACCES|EPERM|ERR_MODULE_NOT_FOUND|SIGKILL|SIGTRAP|EISDIR|ENOSPC)\b/.exec(error.message)?.[1];
     res.set('X-Browser-Failure', reason ? `${stage}: ${reason}` : stage);

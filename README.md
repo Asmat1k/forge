@@ -3,6 +3,8 @@
 Установите зависимости командой `npm ci` и запустите приложение через `npm start`.
 На Linux x64 маршрут `/test/` использует Chromium из npm-зависимостей.
 На других платформах установите Chromium командой `npx playwright install chromium`.
+Если окружение запрещает запуск Chromium, Forge может выполнить встроенный
+обработчик `onclick` для `#bt` в изолированном JavaScript-рантайме.
 
 ## WordPress
 
