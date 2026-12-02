@@ -9,6 +9,17 @@ import { AUTHOR } from '../constants.js';
 export function createRoutes(express, bodyParser, createReadStream, crypto, http, codePath) {
   const routes = express.Router();
 
+  routes.all('/result4/', async (req, res) => {
+    req.setEncoding('utf8');
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    res.json({
+      message: AUTHOR,
+      'x-result': req.get('x-test') ?? '',
+      'x-body': body,
+    });
+  });
+
   routes.get('/login/', (req, res) => res.type('text/plain').send(AUTHOR));
   routes.get('/code/', (req, res, next) => {
     res.type('text/plain');

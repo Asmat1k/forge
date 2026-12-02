@@ -10,9 +10,8 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
   app.use((req, res, next) => {
     res.setHeader('X-Author', AUTHOR);
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,OPTIONS,DELETE');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'x-test,ngrok-skip-browser-warning,Content-Type,Accept,Access-Control-Allow-Headers');
     next();
   });
 
@@ -25,6 +24,10 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
   });
   app.use('/api', routes);
   app.use('/', routes);
+  app.use((req, res, next) => {
+    if (req.method === 'OPTIONS') return res.sendStatus(204);
+    next();
+  });
   app.all('/{*path}', (req, res) => res.type('text/plain').send(AUTHOR));
   return app;
 }
