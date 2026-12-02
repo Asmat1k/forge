@@ -8,19 +8,24 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,OPTIONS,DELETE');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type, ngrok-skip-browser-warning');
-    next();
+
+    if (req.path.endsWith('/')) return next();
+
+    const queryIndex = req.originalUrl.indexOf('?');
+    const query = queryIndex === -1 ? '' : req.originalUrl.slice(queryIndex);
+    return res.redirect(308, `${req.path.replace(/^\/+/, '/')}/${query}`);
   });
 
-  app.get('/login', (req, res) => res.type('text/plain').send(login));
+  app.get('/login/', (req, res) => res.type('text/plain').send(login));
 
-  app.get('/code', (req, res, next) => {
+  app.get('/code/', (req, res, next) => {
     res.type('text/plain');
     createReadStream(decodeURIComponent(import.meta.url.substring(7)))
       .on('error', next)
       .pipe(res);
   });
 
-  app.get('/sha1/:input', (req, res) => {
+  app.get('/sha1/:input/', (req, res) => {
     const hash = crypto.createHash('sha1').update(req.params.input).digest('hex');
     res.type('text/plain').send(hash);
   });
@@ -44,8 +49,8 @@ export default function createApp(express, bodyParser, createReadStream, crypto,
     res.on('close', () => upstream.destroy());
   }
 
-  app.get('/req', requestResource);
-  app.post('/req', bodyParser.urlencoded({ extended: false }), bodyParser.json(), requestResource);
+  app.get('/req/', requestResource);
+  app.post('/req/', bodyParser.urlencoded({ extended: false }), bodyParser.json(), requestResource);
   app.all('/{*path}', (req, res) => res.type('text/plain').send(login));
 
   return app;
